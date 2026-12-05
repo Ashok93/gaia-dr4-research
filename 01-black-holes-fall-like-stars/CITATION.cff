@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Black holes fall like stars and do not grow with the Universe: two tests of fundamental physics with the Gaia DR4 dormant black holes"
+authors:
+  - family-names: Muralidharan
+    given-names: Ashok
+version: 1.0.0
+date-released: 2026-12-05
+license: MIT
+repository-code: "https://github.com/Ashok93/gaia-dr4-research"
+keywords:
+  - Gaia DR4
+  - black holes
+  - equivalence principle
+  - cosmological coupling
+  - dark energy
