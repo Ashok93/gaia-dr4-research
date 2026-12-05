@@ -1,7 +1,7 @@
 # 01 · Black holes fall like stars and do not grow with the Universe
 
 **Two tests of gravity with the *Gaia* DR4 dormant black holes.**
-Paper (draft, not peer reviewed): [`paper/gaia_dr4_bh_tests.pdf`](paper/gaia_dr4_bh_tests.pdf)
+Paper (MNRAS format; draft, not peer reviewed): [`paper/gaia_dr4_bh_tests.pdf`](paper/gaia_dr4_bh_tests.pdf) · LaTeX source: [`paper/gaia_dr4_bh_tests.tex`](paper/gaia_dr4_bh_tests.tex)
 
 *Gaia* Data Release 4 lists **26 high-confidence dormant black holes** orbiting ordinary stars, each with a full
 three-dimensional astrometric orbit. We use them to ask two questions:
@@ -28,7 +28,8 @@ uv run pytest            # regression tests: the published gate and every headli
 
 Individual steps: `uv run gaia-bh {verify,freefall,coupling,crosschecks,paper}`; re-download the inputs from the
 ESA archive with `uv run gaia-bh fetch --force`. The full pipeline runs in under a minute on a laptop.
-The PDF is printed with headless Chrome/Chromium if installed; otherwise open `paper/gaia_dr4_bh_tests.html` in a browser.
+The paper is generated as LaTeX (MNRAS class) with every number filled in by the code, and compiled with
+[tectonic](https://tectonic-typesetting.github.io) if installed (`brew install tectonic`); otherwise compile the `.tex` with any LaTeX distribution.
 
 ## Validation built in
 
@@ -54,11 +55,12 @@ src/gaia_bh_tests/
   coupling.py     test 2 — formation-floor likelihood, published-result gate, variants
   crosschecks.py  kinematic ages, floor-independent birth-mass test
   figures.py      paper figures
-  paper.py        builds the paper; every number is computed, none typed
+  paper.py        fills every number into paper_template.tex (MNRAS) and compiles it
+  paper_template.tex  the paper's LaTeX source with @@placeholders@@
   cli.py          `gaia-bh` command
 tests/            regression tests
 data/             DR4 query snapshots, SHA256SUMS, provenance (below)
-paper/            PDF, HTML source, figures
+paper/            PDF, generated LaTeX, refs.bib (verified references), figures (PDF + SVG)
 ```
 
 ## Data provenance
