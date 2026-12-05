@@ -88,4 +88,4 @@ been provided by national institutions, in particular the institutions participa
 **Use of AI:** the derivations, analysis code and text were developed with substantial assistance from an AI system (Claude, Anthropic);
 the author takes responsibility for the content.
 
-**Cite as:** Muralidharan, A. (2026). *Black holes fall like stars and do not grow with the Universe: two tests with the Gaia DR4 dormant black holes.* Zenodo. https://doi.org/10.5281/zenodo.24875363 (see also [`CITATION.cff`](CITATION.cff)). Code: MIT licence.
+**Cite as:** Muralidharan, A. (2026). *Black holes fall like stars and do not grow with the Universe: two tests with the Gaia DR4 dormant black holes.* Zenodo. https://doi.org/10.5281/zenodo.24875363 (all versions; v1.0: [10.5281/zenodo.24875363](https://doi.org/10.5281/zenodo.24875363), v1.1: [10.5281/zenodo.24876016](https://doi.org/10.5281/zenodo.24876016); see also [`CITATION.cff`](CITATION.cff)). Code: MIT licence.
