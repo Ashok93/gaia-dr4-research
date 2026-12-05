@@ -1,6 +1,6 @@
 # 01 · Black holes fall like stars and do not grow with the Universe
 
-**Two tests of fundamental physics with the *Gaia* DR4 dormant black holes.**
+**Two tests of gravity with the *Gaia* DR4 dormant black holes.**
 Paper (draft, not peer reviewed): [`paper/gaia_dr4_bh_tests.pdf`](paper/gaia_dr4_bh_tests.pdf)
 
 *Gaia* Data Release 4 lists **26 high-confidence dormant black holes** orbiting ordinary stars, each with a full
@@ -8,8 +8,8 @@ three-dimensional astrometric orbit. We use them to ask two questions:
 
 | Question | Test | Result |
 |---|---|---|
-| **Do black holes fall like stars?** (Einstein's equivalence principle) | A free-fall difference Δ between a black hole and its companion in the Galaxy's gravity would stretch wide orbits along the Galactic pull (forced eccentricity, amplified ×1–6 for the DR4 orbits). We look for that alignment in the measured 3D orbit orientations. | **No violation: \|Δ\| < 0.10 (95%)**; 0.18 for the most conservative assumption. To our knowledge the first direct test of the universality of free fall for black holes. |
-| **Do black holes grow with the expanding Universe?** (cosmological coupling, *M* ∝ *a*<sup>*k*</sup>; *k* = 3 would make black holes the dark energy) | A black hole is as old as its companion star; growth means it was born lighter, *M*<sub>now</sub>(1+*z*)<sup>−*k*</sup>. Stellar collapse cannot make black holes below ~1.4–3 M<sub>☉</sub>. | ***k* = 3 excluded at 7.5σ**, *k* < 1.03 (95%). Gaia BH3 would have been born at ≈0.04 M<sub>☉</sub> (~45 Jupiter masses). Still ≥3.8σ without BH3, with DR4-only ages, or with only the new DR4 systems; confirmed by kinematic ages (4.0σ) and an assumption-free birth-mass test (3.0σ). |
+| **Do black holes fall like stars?** (Einstein's equivalence principle) | A free-fall difference Δ between a black hole and its companion in the Galaxy's gravity would stretch wide orbits along the Galactic pull (forced eccentricity, amplified ×1–6 for the DR4 orbits). We look for that alignment in the measured 3D orbit orientations. | **No violation: \|Δ\| < 0.10 (95%)**, marginalised over orbit uncertainties; 0.14 after removing systems with assumed companion masses or periods longer than the DR4 baseline. First such test with *stellar-mass* black holes, 5–7× tighter than the supermassive-black-hole bound (Asvathaman, Heyl & Hui 2017), though far weaker than theory-specific indirect limits. |
+| **Do black holes grow with the expanding Universe?** (cosmological coupling, *M* ∝ *a*<sup>*k*</sup>; *k* = 3 would make black holes the dark energy) | A black hole is as old as its companion star; growth means it was born lighter, *M*<sub>now</sub>(1+*z*)<sup>−*k*</sup>. Stellar collapse cannot make black holes below ~1.4–3 M<sub>☉</sub>. | **For *k* = 3, Gaia BH3 (32.7 M<sub>☉</sub>) would have formed below 2.2 M<sub>☉</sub> if its companion is older than 9.4 Gyr** (10.3 Gyr for 1.4 M<sub>☉</sub>); the companion, in the ≈13.8 Gyr-old, M92-like cluster ED-2, is far older (birth mass ≈0.04 M<sub>☉</sub>). Formally *k* = 3 is excluded at 7.5σ, *k* < 1.03 (95%), but that σ rests on the tail of BH3's age distribution; ≥3.8σ without BH3, with DR4-only ages, or with only the new DR4 systems; kinematic ages 4.0σ; floor-independent birth-mass test 3.0σ. |
 
 <p align="center">
   <img src="paper/figs/fig1_ep.svg" width="48%" alt="Posterior on the free-fall difference between black holes and stars">
@@ -33,10 +33,12 @@ The PDF is printed with headless Chrome/Chromium if installed; otherwise open `p
 ## Validation built in
 
 - **Published-result gate:** the coupling code reproduces Andrae & El-Badry (2023) for Gaia BH1/BH2 (69.93% vs 69.96%, 76.04% vs 76.92%).
-- **Injection–recovery:** mock catalogues with a known free-fall violation are recovered without bias (0.05 → 0.045, 0.10 → 0.092, 0.20 → 0.188).
-- **Null tests:** scrambled orbit orientations give the same statistic as the data (p = 0.49).
-- **Robustness:** natal-eccentricity assumptions, line-of-sight reflections, Galactic turning rate, conservative ages for BH3,
-  kinematic instead of stellar-model ages, and Planck vs DESI DR2 cosmology.
+- **Orbit uncertainties propagated:** each system's likelihood is averaged over 256 draws of (e, ω, Ω, i, P, masses, parallax) from the DR4 errors.
+- **Injection–recovery:** mock catalogues with a known free-fall violation are recovered without bias (0.05 → 0.043, 0.10 → 0.087, 0.20 → 0.184).
+- **Null tests:** the weak best-fit preference (Δ ≈ 0.03) is not significant: scrambled orientations give a larger statistic in 9% of cases.
+- **Robustness:** natal-eccentricity assumptions, line-of-sight reflections, removing hot-subdwarf companions and orbits longer than
+  the DR4 baseline, Galactic turning rate, density floor, conservative ages for BH3, kinematic instead of stellar-model ages,
+  and Planck vs DESI DR2 cosmology.
 - Exact (analytic) age-distribution tails and deterministic mass quadrature: no Monte-Carlo noise in the significances.
 
 ## Layout
@@ -50,7 +52,7 @@ src/gaia_bh_tests/
   galaxy.py       ICRS→Galactic, space velocities, Milky Way gravitational acceleration
   freefall.py     test 1 — forced-eccentricity likelihood, injections, nulls
   coupling.py     test 2 — formation-floor likelihood, published-result gate, variants
-  crosschecks.py  kinematic ages, assumption-free birth-mass test
+  crosschecks.py  kinematic ages, floor-independent birth-mass test
   figures.py      paper figures
   paper.py        builds the paper; every number is computed, none typed
   cli.py          `gaia-bh` command
@@ -68,9 +70,10 @@ paper/            PDF, HTML source, figures
 
 ## Caveats
 
-Not peer reviewed. The free-fall formula is exact for small eccentricities and approximate for eccentric orbits; natal eccentricities
-are unknown (three bracketing choices). The coupling test assumes each black hole formed together with its companion and a minimum
-birth mass (addressed by the Chandrasekhar floor and the assumption-free test); FLAME ages of main-sequence stars are broad. Details in §5 of the paper.
+Not peer reviewed. The free-fall formula is exact for small eccentricities and approximate for eccentric orbits (derivation in Appendix A);
+natal eccentricities are unknown (three bracketing choices); the bound is weak compared with theory-specific indirect limits. The coupling
+test assumes each black hole formed together with its companion and a minimum birth mass (addressed by the Chandrasekhar floor and the
+floor-independent test, which is itself subject to selection effects); FLAME ages of main-sequence stars are broad. Details in §5 of the paper.
 
 ## Credits
 

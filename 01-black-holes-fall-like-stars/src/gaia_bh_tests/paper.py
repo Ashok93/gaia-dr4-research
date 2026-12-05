@@ -58,25 +58,32 @@ def build():
     bh3 = best["Gaia-BH3"]
     bh3_mf = np.median(bh3["m"]) * (1 + z_of_age(bh3["age"].q(0.5))) ** -3
     u, em, th = (epr[k][2] for k in ("uniform", "empirical", "thermal"))
-    kmax = max(s["kappa"].max() for s in S)
-    smin = min(S, key=lambda s: s["kappa"].max())
-    kmin, pmin = smin["kappa"].max(), smin["P"]
+    kmax = max(s["kappa"][0].max() for s in S)                    # catalogue-value orbits (draw 0)
+    smin = min(S, key=lambda s: s["kappa"][0].max())
+    kmin, pmin = smin["kappa"][0].max(), smin["P"]
     ex = int(np.floor(np.log10(kmin)))
     kmin_txt = f"{kmin / 10**ex:.0f}×10<sup>−{-ex}</sup>"
     zp, zd = z_at_lookback(13.0), z_at_lookback(13.0, H0=66.74, Om=0.3191, w0=-0.752, wa=-0.86)
     f1, f2 = (float(dr4[n]["age"].q(0.5)) for n in ("Gaia-BH1", "Gaia-BH2"))
+    t14, t22, t30 = (coupling.age_threshold(coupling.BH3_MASS[0], m) for m in (1.4, 2.2, 3.0))
+    v = epr["variants"]
+    v1, v2, cons = v["without sdB/WD companions"], next(x for k, x in v.items() if k.startswith("only P")), v["both cuts"]
+    weak_txt = ", ".join(n.replace("Gaia-", "") for n in epr["excluded"][0])
+    long_txt = ", ".join(n.replace("Gaia-", "") for n in epr["excluded"][1])
+    fl0, fl2 = (freefall.summarize(freefall.loglike(S, freefall.make_pdf("uniform", floor=fl)))[1] for fl in (0.0, 0.02))
     ep_rows = "".join(
-        f"<tr><td>{s['name'].replace('Gaia-', '')}</td><td>{s['P']:.0f}</td><td>{s['a_au']:.2f}</td><td>{s['e']:.2f}</td>"
-        f"<td>{'/'.join(f'{k:.2f}' for k in s['kappa'])}</td><td>{'/'.join(f'{c:+.2f}' for c in s['cos_psi'])}</td>"
+        f"<tr><td>{s['name'].replace('Gaia-', '')}{'†' if s['weak'] else ''}{'‡' if s['long'] else ''}</td><td>{s['P']:.0f}</td><td>{s['a_au']:.2f}</td><td>{s['e'][0]:.2f}</td>"
+        f"<td>{'/'.join(f'{k:.2f}' for k in s['kappa'][0])}</td><td>{'/'.join(f'{c:+.2f}' for c in s['cos_psi'][0])}</td>"
         f"<td>{'yes' if s['resolved'] else 'no'}</td></tr>"
-        for s in sorted(S, key=lambda s: -s["kappa"].max()))
+        for s in sorted(S, key=lambda s: -s["kappa"][0].max()))
     var_rows = "".join(
         f"<tr><td style='text-align:left'>{n}</td>" + "".join(f"<td>{table[n][m][1]:.1f}σ</td>" for m in (1.4, 2.2, 3.0))
         + f"<td>{table[n][2.2][2]:.2f}</td></tr>" for n in table)
     sys_rows = "".join(
         f"<tr><td>{n.replace('Gaia-', '')}</td><td>{np.median(s['m']):.1f}</td>"
         f"<td>{s['age'].q(0.5):.1f} [{s['age'].q(0.16):.1f}, {s['age'].q(0.84):.1f}]</td><td>{s['src']}</td>"
-        + "".join(f"<td>{P_above(s, 3.0, m)[0]:.3g}</td>" for m in (1.4, 2.2, 3.0)) + "</tr>"
+        + "".join(f"<td>{P_above(s, 3.0, m)[0]:.3g}</td>" for m in (1.4, 2.2, 3.0))
+        + f"<td>{coupling.age_threshold(np.median(s['m']), 2.2):.1f}</td></tr>"
         for n, s in sorted(best.items(), key=lambda kv: -kv[1]["age"].q(0.5)))
     inj = epr["inj"]
     inj_txt = "; ".join(f"Δ<sub>true</sub> = {d:.2f} → median best fit {v[0]:.3f}, upper-limit coverage {v[2]:.2f}"
@@ -89,6 +96,8 @@ body {{ font-family: "Times New Roman", Times, serif; font-size: 10.2pt; line-he
 h1 {{ font-size: 16pt; text-align: center; margin: 0 0 6pt 0; line-height: 1.2; }}
 .author {{ text-align: center; font-size: 11pt; margin-bottom: 2pt; }}
 .affil {{ text-align: center; font-size: 9pt; color: #444; margin-bottom: 4pt; }}
+.repo {{ text-align: center; font-size: 9.5pt; margin: -2pt 0 8pt 0; }}
+.repo a {{ color: #1a5fb4; text-decoration: none; }}
 .date {{ text-align: center; font-size: 8.5pt; color: #666; margin-bottom: 12pt; }}
 .abstract {{ margin: 0 6mm 12pt 6mm; font-size: 9.4pt; text-align: justify; }}
 .abstract b {{ font-variant: small-caps; }}
@@ -106,25 +115,30 @@ figcaption {{ font-size: 8.5pt; text-align: justify; margin-top: 2pt; }}
 .note {{ font-size: 8.6pt; color: #333; }}
 </style></head><body>
 
-<h1>Black holes fall like stars and do not grow with the Universe:<br>two tests of fundamental physics with the <i>Gaia</i> DR4 dormant black holes</h1>
+<h1>Black holes fall like stars and do not grow with the Universe:<br>two tests with the <i>Gaia</i> DR4 dormant black holes</h1>
+<div class="repo">Code, data &amp; reproduction: <a href="https://github.com/Ashok93/gaia-dr4-research">github.com/Ashok93/gaia-dr4-research</a></div>
 <div class="author">Ashok Muralidharan</div>
 <div class="affil">Independent researcher (M.S. Robotics)</div>
 <div class="date">Draft, December 2026 &mdash; not peer reviewed</div>
 
 <div class="abstract"><b>Abstract.</b> <i>Gaia</i> Data Release 4 (DR4) lists 26 high-confidence dormant black holes (BHs) orbiting luminous
-companions, with full three-dimensional astrometric orbits. We use them for two tests of fundamental physics.
+companions, with full three-dimensional astrometric orbits. We use them for two tests of gravity.
 (i) <i>Universality of free fall.</i> If a BH and its companion fell differently in the Galactic gravitational field, with fractional
 difference Δ, the binary would acquire a forced eccentricity aligned with the projected Galactic acceleration. We derive the effect
-for wide binaries, where it is strongly amplified (forced eccentricity ≈ κΔ with κ ≈ 1–6 for the DR4 orbits), and use the measured
-orbit orientations to search for it. We find no alignment and obtain |Δ| &lt; {u:.2f} at 95% confidence ({th:.2f} under the most
-conservative assumption for natal eccentricities), validated with injection–recovery and scrambled-orientation null tests. To our
-knowledge this is the first direct test of the equivalence principle for black holes. (ii) <i>Cosmological coupling.</i> It has been
-proposed that BH masses grow with the cosmic scale factor as <i>a</i><sup><i>k</i></sup>, with <i>k</i> ≈ 3 making BHs a source of dark energy.
-A BH is as old as its companion star; growth implies birth masses <i>M</i><sub>now</sub>(1+<i>z</i><sub>form</sub>)<sup>−<i>k</i></sup>. With companion ages
-we exclude <i>k</i> = 3 at {base[2.2][1]:.1f}σ for a minimum birth mass of 2.2 M<sub>⊙</sub> ({base[1.4][1]:.1f}σ for 1.4 M<sub>⊙</sub>) and find
-<i>k</i> &lt; {base[2.2][2]:.2f} (95%). The exclusion is driven by Gaia BH3, which would have been born at ≈{bh3_mf:.2f} M<sub>⊙</sub>, but persists without it
-({table[names[1]][2.2][1]:.1f}σ), with the new DR4 systems alone ({table[names[3]][2.2][1]:.1f}σ), with kinematic ages ({sig(kinP[2.2]):.1f}σ), and in an
-assumption-free comparison of the birth masses of young and old BHs ({norm.isf(selfcal[3.0][2]):.1f}σ).
+for wide binaries, where it is strongly amplified (forced eccentricity ≈ κΔ with κ up to ≈{kmax:.0f} for the DR4 orbits), and search for it
+in the measured orbit orientations, marginalising over the orbit uncertainties. We find no alignment: |Δ| &lt; {u:.2f} at 95% confidence
+({cons:.2f} after removing systems with assumed companion masses or periods longer than the DR4 baseline; {th:.2f} for the most
+conservative natal-eccentricity assumption), validated with injection–recovery and scrambled-orientation null tests. This is the first
+such test with stellar-mass black holes and is {0.68 / cons:.0f}–{0.68 / u:.0f} times tighter than the bound from the positions of supermassive
+black holes (Asvathaman, Heyl &amp; Hui 2017), although far weaker than theory-specific indirect limits. (ii) <i>Cosmological coupling.</i>
+It has been proposed that BH masses grow with the cosmic scale factor as <i>a</i><sup><i>k</i></sup>, with <i>k</i> ≈ 3 making BHs a source of dark
+energy. A BH is as old as its companion star; growth implies a birth mass <i>M</i><sub>now</sub>(1+<i>z</i><sub>form</sub>)<sup>−<i>k</i></sup>. For
+<i>k</i> = 3, the 32.7 M<sub>⊙</sub> Gaia BH3 would have formed below 2.2 M<sub>⊙</sub> (1.4 M<sub>⊙</sub>) if its companion is older than
+{t22:.1f} ({t14:.1f}) Gyr; the companion, a [Fe/H] ≈ −2.6 member of the disrupted cluster ED-2 whose colour–magnitude diagram matches that of
+the ≈13.8 Gyr old M92, is far older, implying a birth mass of ≈{bh3_mf:.2f} M<sub>⊙</sub>. Formally, 22 systems exclude <i>k</i> = 3 at
+{base[2.2][1]:.1f}σ with <i>k</i> &lt; {base[2.2][2]:.2f} (95%), but that significance rests on the tail of BH3's age distribution; without BH3
+the exclusion is {table[names[1]][2.2][1]:.1f}σ, with the new DR4 systems alone {table[names[3]][2.2][1]:.1f}σ, with kinematic ages
+{sig(kinP[2.2]):.1f}σ, and in a floor-independent comparison of young and old BHs {norm.isf(selfcal[3.0][2]):.1f}σ.
 Black holes therefore cannot supply the dark energy, including the evolving dark energy suggested by DESI.</div>
 
 <h2>1. Introduction</h2>
@@ -135,12 +149,14 @@ first such dormant systems (Gaia BH1, BH2; El-Badry et al. 2023a,b) and pre-rele
 <p>We use this sample to ask two questions that it is uniquely placed to answer. First: do black holes fall like stars? The universality of
 free fall (UFF), the heart of Einstein's equivalence principle, has been tested with laboratory masses, the Earth–Moon system and neutron
 stars in binary and triple pulsars (Damour &amp; Schäfer 1991; Freire, Kramer &amp; Wex 2012; Archibald et al. 2018; Voisin et al. 2020; Will
-2014), but never directly with black holes, the objects for which strong-field violations are most natural (e.g. scalarized BHs). Second:
+2014). For black holes, the objects for which strong-field violations are most natural (e.g. scalarized BHs), the only test so far used the
+positions of the supermassive black holes in M87 and M32 within their host galaxies (Hui &amp; Nicolis 2012; Asvathaman, Heyl &amp; Hui 2017),
+giving η<sub>N</sub> &lt; 0.68. Second:
 do black holes grow with the expanding Universe? Cosmologically coupled BHs (Croker &amp; Weiner 2019; Croker, Nishimura &amp; Farrah 2020)
 grow as <i>M</i> ∝ <i>a</i><sup><i>k</i></sup>; Farrah et al. (2023) reported <i>k</i> = 3.11<sup>+1.19</sup><sub>−1.33</sub> from elliptical-galaxy BHs, the
 value that makes BHs a cosmological dark-energy species, and the idea was later linked to the evolving dark energy suggested by DESI
 (Croker et al. 2024; DESI Collaboration 2025). Tests with Gaia BH1/BH2 (Andrae &amp; El-Badry 2023, hereafter AE23), the globular cluster
-NGC 3201 (Rodriguez 2023), gravitational waves (Amendola et al. 2023) and JWST AGN (Lei et al. 2023) disfavoured <i>k</i> = 3, but AE23
+NGC 3201 (Rodriguez 2023), gravitational waves (Amendola et al. 2023) and JWST AGN (Lei et al. 2023) and the accretion history of supermassive black holes (Lacy et al. 2024) disfavoured <i>k</i> = 3, but AE23
 noted that only more Gaia BHs could make the test decisive.</p>
 
 <h2>2. Data</h2>
@@ -172,25 +188,34 @@ For the DR4 orbits κ ranges from ≈{kmin_txt} (<i>P</i> = {pmin:.1f} d) to ≈
 <h3>3.2 Method</h3>
 <p>For each system we compute the periastron unit vector from the Thiele–Innes constants, (<i>A</i>, <i>B</i>, <i>C</i>)/<i>a</i> in the
 (north, east, line-of-sight) basis (Halbwachs et al. 2023), and the angle ψ between it and the projected Galactic acceleration. Where no
-radial velocity entered the solution, the line-of-sight reflection is unknown and both reflections are averaged. The observed eccentricity
+radial velocity entered the solution, the line-of-sight reflection is unknown and both reflections are averaged. Orbit uncertainties are
+propagated by averaging each system's likelihood over 256 draws of (<i>e</i>, ω, Ω, <i>i</i>, <i>P</i>, <i>m</i><sub>1</sub>, <i>m</i><sub>2</sub>, ϖ)
+from the DR4 uncertainties (eccentricity from a folded normal). The observed eccentricity
 vector is modelled as a natal part, isotropic in the orbital plane with magnitude distribution <i>f</i>(<i>e</i>), plus <i>s</i>κΔ<b>ĝ</b><sub>⊥</sub>
 with unknown sign <i>s</i> = ±1:</p>
 {mrow("<msub><mi>L</mi><mi>i</mi></msub><mo>(</mo><mi>Δ</mi><mo>)</mo><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><munder><mo>∑</mo><mrow><mi>s</mi><mo>=</mo><mo>±</mo><mn>1</mn></mrow></munder><mfrac><mrow><mi>f</mi><mo>(</mo><msub><mi>x</mi><mi>s</mi></msub><mo>)</mo></mrow><mrow><mn>2</mn><mi>π</mi><msub><mi>x</mi><mi>s</mi></msub></mrow></mfrac><mo>,</mo><mspace width='1em'/><msubsup><mi>x</mi><mi>s</mi><mn>2</mn></msubsup><mo>=</mo><msup><mi>e</mi><mn>2</mn></msup><mo>+</mo><msup><mi>κ</mi><mn>2</mn></msup><msup><mi>Δ</mi><mn>2</mn></msup><mo>−</mo><mn>2</mn><mi>s</mi><mi>κ</mi><mi>Δ</mi><mi>e</mi><mo>cos</mo><mi>ψ</mi><mo>.</mo>")}
 <p>We consider three natal distributions (uniform, thermal 2<i>e</i>, and the empirical distribution of the sample) and a flat prior on
-|Δ| ∈ [0, 1]. A detection would require a likelihood-ratio statistic exceeding 5σ against scrambled-orientation nulls (fixed in advance).</p>
+|Δ| ∈ [0, 1]. For the uniform and empirical distributions the two-dimensional density <i>f</i>(<i>x</i>)/2π<i>x</i> is singular at the origin; we
+evaluate it with <i>x</i> ≥ 0.01. A detection would require a likelihood-ratio statistic exceeding 5σ against scrambled-orientation nulls
+(fixed in advance). The orbit-averaged equation for <b>e</b> is derived in Appendix A.</p>
 
 <h3>3.3 Results</h3>
-<p>There is no alignment. The 95% upper limits are |Δ| &lt; {u:.3f} (uniform), {em:.3f} (empirical) and {th:.3f} (thermal); the best fit is
-consistent with zero (likelihood-ratio statistic {epr['uniform'][3]:.1f}; scrambled-orientation null <i>p</i> = {epr['null_p']:.2f}).
-Averaging the reflection for all systems gives {epr['marg_uniform'][1]:.3f}; changing the Galactic turning rate by factors 0.5–2 changes the
-uniform-case limit to {min(u, *epr['turn_rate'].values()):.3f}–{max(u, *epr['turn_rate'].values()):.3f}. Injection–recovery on mock catalogues with the real κ<sub>i</sub>: {inj_txt}. The limits are therefore
-well calibrated in the regime of our result.</p>
+<p>There is no alignment. After marginalising over the orbit uncertainties, the 95% upper limits are |Δ| &lt; {u:.3f} (uniform), {em:.3f}
+(empirical) and {th:.3f} (thermal), essentially unchanged from the catalogue values alone ({epr['point_estimates'][1]:.3f}, uniform). The best
+fit, |Δ| = {epr['uniform'][1]:.2f}, is not significant: the likelihood-ratio statistic is {epr['uniform'][3]:.1f}, exceeded by a fraction
+<i>p</i> = {epr['null_p']:.2f} of scrambled-orientation catalogues, and it is not driven by a single system. Robustness (uniform pdf): averaging the
+line-of-sight reflection for every system gives {epr['marg_uniform'][1]:.3f}; removing the hot-subdwarf and white-dwarf companions with assumed
+masses ({weak_txt}) gives {v1:.3f}; keeping only orbits shorter than the DR4 baseline (removing {long_txt}) gives {v2:.3f}; both cuts give
+{cons:.3f}; changing the Galactic turning rate by factors 0.5–2 gives {min(u, *epr['turn_rate'].values()):.3f}–{max(u, *epr['turn_rate'].values()):.3f};
+density floors between 0 and 0.02 give {fl0:.3f}–{fl2:.3f}. Injection–recovery on mock catalogues with the real κ<sub>i</sub>: {inj_txt}. The limits are
+therefore well calibrated in the regime of our result.</p>
 <figure><img src="figs/fig1_ep.svg"><figcaption><b>Figure 1.</b> Posterior on the fractional difference |Δ| between the free-fall accelerations of a
-black hole and a star in the Galactic field, for three natal-eccentricity distributions; dashed lines mark the 95% upper limits. For a thermal distribution the natal eccentricity vector is uniform inside the unit disc, so only the requirement <i>e</i><sub>natal</sub> &lt; 1 constrains Δ, giving the stepped, weaker limit.</figcaption></figure>
+black hole and a star in the Galactic field, for three natal-eccentricity distributions; dashed lines mark the 95% upper limits. For a thermal distribution the natal eccentricity vector is uniform inside the unit disc, so only the requirement <i>e</i><sub>natal</sub> &lt; 1 constrains Δ, giving a weaker limit.</figcaption></figure>
 
 <table><caption><b>Table 1.</b> DR4 black-hole binaries in the free-fall test, ordered by sensitivity. κ is the amplification of the
 forced eccentricity (two values when the line-of-sight reflection is unresolved), ψ the angle between periastron and the projected
-Galactic acceleration.</caption>
+Galactic acceleration, all at the catalogue orbit (the analysis marginalises over the orbit uncertainties). † hot-subdwarf or white-dwarf
+companion with assumed mass; ‡ period longer than the DR4 baseline.</caption>
 <tr><th>BH</th><th><i>P</i> [d]</th><th><i>a</i> [au]</th><th><i>e</i></th><th>κ</th><th>cos ψ</th><th>RV in orbit</th></tr>{ep_rows}</table>
 
 <h2>4. Do black holes grow with the Universe?</h2>
@@ -209,9 +234,14 @@ leaving 22 systems. <b>Validation gate:</b> with AE23's inputs we obtain <i>P</i
 <table><caption><b>Table 2.</b> Exclusion significance of <i>k</i> = 3 (one-sided, from <i>L</i>(3)/<i>L</i>(0)) for three formation floors, and the
 95% upper limit on <i>k</i> (flat prior on [0, 5]) for <i>M</i><sub>min</sub> = 2.2 M<sub>⊙</sub>.</caption>
 <tr><th style='text-align:left'>Inputs</th><th><i>M</i><sub>min</sub> = 1.4</th><th>2.2</th><th>3.0</th><th><i>k</i><sub>95</sub></th></tr>{var_rows}</table>
-<p>With the baseline inputs, <i>k</i> = 3 is excluded at {base[2.2][1]:.1f}σ (2.2 M<sub>⊙</sub>; {base[1.4][1]:.1f}σ for 1.4 M<sub>⊙</sub>) and
-<i>k</i> &lt; {base[2.2][2]:.2f} at 95% (Table 2, Fig. 2). Gaia BH3 dominates: a 32.7 M<sub>⊙</sub> BH formed with a ≈13 Gyr old cluster would, for <i>k</i> = 3,
-have been born at ≈{bh3_mf:.2f} M<sub>⊙</sub> (≈{bh3_mf / 9.55e-4:.0f} Jupiter masses; Fig. 3). Every variant excludes <i>k</i> = 3 at ≥{min(table[n][2.2][1] for n in names):.1f}σ
+<p>The most direct statement is an age threshold. For <i>k</i> = 3, a black hole of present mass <i>M</i><sub>now</sub> would have
+formed below <i>M</i><sub>min</sub> if its companion is older than <i>t</i><sub>lb</sub>[(<i>M</i><sub>now</sub>/<i>M</i><sub>min</sub>)<sup>1/3</sup> − 1]
+(last column of Table 3). For Gaia BH3 this threshold is {t14:.1f}, {t22:.1f} and {t30:.1f} Gyr for the three floors. Its companion is a very
+metal-poor ([Fe/H] ≈ −2.6) giant in the disrupted cluster ED-2, whose colour–magnitude diagram matches that of M92 (13.80 ± 0.75 Gyr):
+it is far older than the threshold, which implies a birth mass of ≈{bh3_mf:.2f} M<sub>⊙</sub> (≈{bh3_mf / 9.55e-4:.0f} Jupiter masses; Fig. 3).
+Formally, with the baseline inputs <i>k</i> = 3 is excluded at {base[2.2][1]:.1f}σ ({base[1.4][1]:.1f}σ for 1.4 M<sub>⊙</sub>) and
+<i>k</i> &lt; {base[2.2][2]:.2f} at 95% (Table 2, Fig. 2). Because significances above ~5σ come from the Gaussian tail of BH3's age distribution, we
+regard the age threshold, not the σ value, as the robust result. Every variant excludes <i>k</i> = 3 at ≥{min(table[n][2.2][1] for n in names):.1f}σ
 (2.2 M<sub>⊙</sub>). Replacing Planck ΛCDM by the DESI DR2 <i>w</i><sub>0</sub><i>w</i><sub>a</sub> cosmology increases <i>z</i> at fixed look-back time
 (e.g. {zd:.2f} vs {zp:.2f} at 13 Gyr) and strengthens the result.</p>
 <figure><img src="figs/fig2_coupling.svg"><figcaption><b>Figure 2.</b> Likelihood of the coupling strength <i>k</i> relative to no coupling, for a formation floor of
@@ -224,50 +254,71 @@ have been born at ≈{bh3_mf:.2f} M<sub>⊙</sub> (≈{bh3_mf / 9.55e-4:.0f} Jup
 age–velocity relation of Aumer &amp; Binney (2009) (solar motion from Schönrich, Binney &amp; Dehnen 2010) and, for the two halo systems (BH3 at
 {K['Gaia-BH3']['speed']:.0f} km s<sup>−1</sup> and BH15 at {K['Gaia-BH15']['speed']:.0f} km s<sup>−1</sup> relative to the local standard of rest), a deliberately broad halo age of 11.5 [10.0, 13.0] Gyr.
 <i>k</i> = 3 is excluded at {sig(kinP[1.4]):.1f}σ, {sig(kinP[2.2]):.1f}σ and {sig(kinP[3.0]):.1f}σ for the three floors.</p>
-<p><i>Assumption-free birth-mass test.</i> Without any formation floor: if BHs grew, undoing the growth must not make old BHs lighter at birth
+<p><i>Floor-independent birth-mass test.</i> Without a formation floor: if BHs grew, undoing the growth must not make old BHs lighter at birth
 than young ones (metal-poor progenitors predict the opposite). Comparing young (median age &lt; 3.5 Gyr, N = {nyo[0]}) and old (&gt; 5 Gyr,
 N = {nyo[1]}) systems with a one-sided Mann–Whitney test (Mann &amp; Whitney 1947): for <i>k</i> = 0 the median birth masses are
 {selfcal[0.0][0]:.1f} and {selfcal[0.0][1]:.1f} M<sub>⊙</sub> (<i>p</i> = {selfcal[0.0][2]:.2f}); for <i>k</i> = 1, {selfcal[1.0][0]:.1f} and
 {selfcal[1.0][1]:.1f} M<sub>⊙</sub> (<i>p</i> = {selfcal[1.0][2]:.3f}); for <i>k</i> = 3, {selfcal[3.0][0]:.1f} and {selfcal[3.0][1]:.1f} M<sub>⊙</sub>
-(<i>p</i> = {selfcal[3.0][2]:.1e}, {norm.isf(selfcal[3.0][2]):.1f}σ). <i>k</i> = 1, as for horizons comoving with the expansion, is only mildly disfavoured.</p>
+(<i>p</i> = {selfcal[3.0][2]:.1e}, {norm.isf(selfcal[3.0][2]):.1f}σ). <i>k</i> = 1, as for horizons comoving with the expansion, is only mildly disfavoured. The comparison assumes that Gaia's selection does not
+differ between young and old systems; detectability depends on mass, distance and disc or halo membership, so the test is independent of
+the formation floor but not free of assumptions.</p>
 
 <table><caption><b>Table 3.</b> Baseline inputs per system: present BH mass, companion age (median [16th, 84th percentile]) and its source, and the
-probability that the BH was born above <i>M</i><sub>min</sub> = 1.4 / 2.2 / 3.0 M<sub>⊙</sub> if <i>k</i> = 3.</caption>
-<tr><th>BH</th><th><i>M</i><sub>BH</sub> [M<sub>⊙</sub>]</th><th>age [Gyr]</th><th>age source</th><th>1.4</th><th>2.2</th><th>3.0</th></tr>{sys_rows}</table>
+probability that the BH was born above <i>M</i><sub>min</sub> = 1.4 / 2.2 / 3.0 M<sub>⊙</sub> if <i>k</i> = 3, and the companion age above which it
+would have formed below 2.2 M<sub>⊙</sub> if <i>k</i> = 3.</caption>
+<tr><th>BH</th><th><i>M</i><sub>BH</sub> [M<sub>⊙</sub>]</th><th>age [Gyr]</th><th>age source</th><th>1.4</th><th>2.2</th><th>3.0</th><th><i>t</i><sub>crit</sub> [Gyr]</th></tr>{sys_rows}</table>
 
 <h2>5. Caveats</h2>
 <p><i>Free-fall test.</i> The forced-eccentricity formula is exact only for small eccentricities and a slowly turning field; for eccentric
 orbits we carry an approximate √(1−<i>e</i><sup>2</sup>) factor, and the turning rate of the Galactic field is approximated by
 <i>V</i><sub>c</sub>/<i>R</i>. The natal eccentricity distribution is unknown; we bracket it with three choices. The sign convention of the
 line of sight for radial-velocity-resolved orbits is taken from the Thiele–Innes definitions; averaging over both reflections for all systems
-changes the limit negligibly. Masses of companions flagged as assumed (BH6, BH10, BH15) enter κ. In standard scalar–tensor theories
+changes the limit negligibly. Masses of companions flagged as assumed (BH6, BH10, BH15) enter κ; two of the most sensitive systems (BH6, BH10) have hot-subdwarf
+companions and five orbits are longer than the DR4 baseline, and removing them weakens the limit to {cons:.2f}. In standard scalar–tensor theories
 solar-system bounds already restrict BH free-fall violations far below our sensitivity; our limit constrains only large violations, but it
 does so directly, without assuming a theory.</p>
 <p><i>Coupling test.</i> The test assumes that each BH formed with its companion. It would fail for BHs formed late (e.g. from neutron-star
 mergers) or captured by older stars, both rare. The formation floor is an astrophysical assumption (AE23); the Chandrasekhar floor and the
-assumption-free test address it. FLAME ages of main-sequence companions are broad; the two calibrators BH1 and BH2 agree with AE23's dedicated
-ages ({f1:.1f} vs 7.1 Gyr and {f2:.1f} vs 7.9 Gyr), and kinematic ages give consistent results. The baseline significance relies on the ED-2/M92 age of
-BH3; the conservative variants quantify that dependence.</p>
+floor-independent test (subject to selection effects) address it. FLAME ages of main-sequence companions are broad; the two calibrators BH1 and BH2 agree with AE23's dedicated
+ages ({f1:.1f} vs 7.1 Gyr and {f2:.1f} vs 7.9 Gyr), and kinematic ages give consistent results. The baseline significance relies on the tail of
+BH3's age distribution; the age-threshold statement and the conservative variants avoid this.</p>
 
 <h2>6. Conclusions</h2>
-<p>The Gaia DR4 dormant black holes behave as Einstein predicts. They fall like the stars they orbit to within ~10% (95%), the first direct
-test of the universality of free fall for black holes, and they have not grown with the Universe: <i>k</i> &lt; {base[2.2][2]:.2f} (95%), excluding the
-<i>k</i> = 3 coupling that would make black holes the dark energy. Both tests will sharpen with Gaia DR5 and with spectroscopic ages for the
-DR4 companions.</p>
+<p>The Gaia DR4 dormant black holes behave as Einstein predicts. They fall like the stars they orbit to within ~10% (95%;
+{cons:.2f} with a conservative selection), the first such test with stellar-mass black holes, and they have not grown with the Universe:
+for <i>k</i> = 3, Gaia BH3 would have been born below the minimum black-hole mass unless its companion were younger than ≈{t22:.0f} Gyr,
+whereas it is ≈13 Gyr old. Black holes therefore cannot be the dark energy. Both tests will sharpen with Gaia DR5 and with spectroscopic
+ages for the DR4 companions.</p>
 
 <h2>Acknowledgements</h2>
 <p class="note">This work has made use of data from the European Space Agency (ESA) mission <i>Gaia</i> (https://www.cosmos.esa.int/gaia), processed by the
 <i>Gaia</i> Data Processing and Analysis Consortium (DPAC, https://www.cosmos.esa.int/web/gaia/dpac/consortium). Funding for the DPAC has been provided
 by national institutions, in particular the institutions participating in the <i>Gaia</i> Multilateral Agreement. <b>Use of AI:</b> the derivations,
 analysis code and text of this draft were developed with substantial assistance from an AI system (Claude, Anthropic); the author takes
-responsibility for the content. <b>Data and code:</b> all data are public in the <i>Gaia</i> archive; the analysis code is available from the author
-on request.</p>
+responsibility for the content. <b>Data and code:</b> all data are public in the <i>Gaia</i> archive; code, data snapshots and tests that reproduce every number in this
+paper: <a href="https://github.com/Ashok93/gaia-dr4-research">https://github.com/Ashok93/gaia-dr4-research</a> (folder 01).</p>
+
+<h2>Appendix A. Orbit-averaged forced eccentricity</h2>
+<p>For the relative orbit, the Laplace–Runge–Lenz vector is <b>e</b> = (<b>v</b> × <b>h</b>)/<i>GM</i> − <b>r̂</b> with <b>h</b> = <b>r</b> × <b>v</b>.
+With a perturbing acceleration <b>f</b>, d<b>v</b>/d<i>t</i> = −<i>GM</i><b>r</b>/<i>r</i><sup>3</sup> + <b>f</b> and d<b>h</b>/d<i>t</i> = <b>r</b> × <b>f</b>;
+the Kepler term conserves <b>e</b>, so d<b>e</b>/d<i>t</i> = [<b>f</b> × <b>h</b> + <b>v</b> × (<b>r</b> × <b>f</b>)]/<i>GM</i>. For a circular orbit,
+<b>r</b> = <i>a</i>(cos θ, sin θ, 0), <b>v</b> = <i>na</i>(−sin θ, cos θ, 0), <b>h</b> = <i>na</i><sup>2</sup><b>ẑ</b>, and a constant in-plane
+<b>f</b> = (<i>f<sub>x</sub></i>, <i>f<sub>y</sub></i>, 0): <b>f</b> × <b>h</b> = <i>na</i><sup>2</sup>(<i>f<sub>y</sub></i>, −<i>f<sub>x</sub></i>, 0);
+<b>v</b> × (<b>r</b> × <b>f</b>) = <b>r</b>(<b>v</b>·<b>f</b>) − <b>f</b>(<b>v</b>·<b>r</b>) with <b>v</b>·<b>r</b> = 0 and
+⟨<b>r</b>(<b>v</b>·<b>f</b>)⟩<sub>θ</sub> = (<i>na</i><sup>2</sup>/2)(<i>f<sub>y</sub></i>, −<i>f<sub>x</sub></i>, 0). Hence
+⟨d<b>e</b>/d<i>t</i>⟩ = (3<i>na</i><sup>2</sup>/2<i>GM</i>)(<b>f</b> × <b>ẑ</b>) = (3/2<i>na</i>)(<b>f</b> × <b>ẑ</b>), using <i>GM</i> = <i>n</i><sup>2</sup><i>a</i><sup>3</sup>.
+If <b>f</b><sub>⊥</sub> turns in the orbital plane at angular rate ω, <b>f</b><sub>⊥</sub> = <i>f</i>(cos ω<i>t</i>, sin ω<i>t</i>, 0), integration gives
+<b>e</b><sub>F</sub>(<i>t</i>) = −(3<i>f</i>/2<i>na</i>ω) <b>f̂</b><sub>⊥</sub>(<i>t</i>): a forced eccentricity of magnitude 3<i>f</i>/(2<i>na</i>ω) along
+∓<b>f</b><sub>⊥</sub>, the sign set by the sense of rotation (hence the sum over <i>s</i> = ±1 in the likelihood). With <i>f</i> = Δ<i>g</i><sub>⊥</sub> and
+ω = ω<sub>eff</sub> this is the expression for <i>e</i><sub>F</sub> in Section 3.1, where the factor √(1−<i>e</i><sup>2</sup>) approximates the
+eccentric-orbit average.</p>
 
 <h2>References</h2>
 <div class="refs">
 <p>Amendola L., Rodrigues D. C., Kumar S., Quartin M., 2023, arXiv:2307.02474</p>
 <p>Andrae R., El-Badry K., 2023, A&amp;A, 673, L10 (AE23)</p>
 <p>Archibald A. M., et al., 2018, Nature, 559, 73</p>
+<p>Asvathaman A., Heyl J. S., Hui L., 2017, MNRAS, 465, 3261, arXiv:1506.07607</p>
 <p>Aumer M., Binney J. J., 2009, MNRAS, 397, 1286, arXiv:0905.2512</p>
 <p>Balbinot E., et al., 2024, A&amp;A, 687, L3</p>
 <p>Bennett M., Bovy J., 2019, MNRAS, 482, 1417</p>
@@ -288,6 +339,8 @@ on request.</p>
 <p>Gaia Collaboration, 2026, Gaia Data Release 4: Dormant black holes discovered in binaries, arXiv:2612.04279</p>
 <p>GRAVITY Collaboration, 2019, A&amp;A, 625, L10</p>
 <p>Halbwachs J.-L., et al., 2023, A&amp;A, 674, A9</p>
+<p>Hui L., Nicolis A., 2012, Phys. Rev. Lett., 109, 051304</p>
+<p>Lacy M., Engholm A., Farrah D., Ejercito K., 2024, ApJL, 961, L33</p>
 <p>Lei L., et al., 2023, arXiv:2305.03408</p>
 <p>Mann H. B., Whitney D. R., 1947, Ann. Math. Stat., 18, 50</p>
 <p>Murray C. D., Dermott S. F., 1999, Solar System Dynamics, Cambridge University Press</p>

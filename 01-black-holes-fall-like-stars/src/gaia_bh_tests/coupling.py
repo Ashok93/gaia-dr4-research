@@ -112,3 +112,8 @@ def variants():
         "BH3 age 12.5 ± 1.0 Gyr (conservative)": systems("best", bh3_age=(12.5, 1.0)),
         "BH3 age 11.0 ± 1.5 Gyr (very conservative)": systems("best", bh3_age=(11.0, 1.5)),
     }
+
+
+def age_threshold(m_now, mmin, k=3.0):
+    """Companion age [Gyr] above which a black hole of present mass m_now would have formed below mmin if M ∝ a^k."""
+    return float(lookback((m_now / mmin) ** (1 / k) - 1))

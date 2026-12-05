@@ -21,13 +21,16 @@ def cmd_freefall(args):
     from . import freefall
     S, res = freefall.run()
     print(f"{'BH':<11}{'P [d]':>7}{'a [au]':>8}{'e':>6}{'kappa':>14}{'cos psi':>16}")
-    for s in sorted(S, key=lambda s: -s["kappa"].max())[:12]:
-        print(f"{s['name']:<11}{s['P']:>7.0f}{s['a_au']:>8.2f}{s['e']:>6.2f}"
-              f"{np.array2string(s['kappa'], precision=2):>14}{np.array2string(s['cos_psi'], precision=2):>16}")
+    for s in sorted(S, key=lambda s: -s["kappa"][0].max())[:12]:
+        print(f"{s['name']:<11}{s['P']:>7.0f}{s['a_au']:>8.2f}{s['e'][0]:>6.2f}"
+              f"{np.array2string(s['kappa'][0], precision=2):>14}{np.array2string(s['cos_psi'][0], precision=2):>16}")
     for kind in ("uniform", "empirical", "thermal"):
         _, best, up, ts = res[kind]
         print(f"natal pdf {kind:<9}: |Delta| < {up:.3f} (95%), best fit {best:.3f}, TS {ts:.2f}")
-    print(f"scrambled-orientation null p = {res['null_p']:.2f}; all reflections marginalised: < {res['marg_uniform'][1]:.3f}")
+    print(f"scrambled-orientation null p = {res['null_p']:.2f}; catalogue values only: < {res['point_estimates'][1]:.3f}; "
+          f"all reflections marginalised: < {res['marg_uniform'][1]:.3f}")
+    for name, up in res["variants"].items():
+        print(f"robustness, {name}: |Delta| < {up:.3f}")
     for d, (b, up, cov) in res["inj"].items():
         print(f"injection Delta = {d:.2f}: median best fit {b:.3f}, median UL {up:.3f}, UL coverage {cov:.2f}")
 

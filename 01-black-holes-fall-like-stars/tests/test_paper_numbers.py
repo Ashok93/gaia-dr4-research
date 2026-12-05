@@ -59,13 +59,20 @@ def test_orbit_vectors_orthonormal():
     assert abs(P @ Q) < 1e-12 and abs(np.linalg.norm(P) - 1) < 1e-12 and abs(np.linalg.norm(Q) - 1) < 1e-12
 
 
-def test_freefall_limits():
+def test_freefall_limits_marginalised_over_orbit_uncertainties():
     S = freefall.all_systems()
-    e = np.array([s["e"] for s in S])
+    e = np.array([s["e"][0] for s in S])
     ups = {k: freefall.summarize(freefall.loglike(S, freefall.make_pdf(k, e)))[1] for k in ("uniform", "empirical", "thermal")}
-    assert ups["uniform"] == pytest.approx(0.104, abs=0.003)
-    assert ups["empirical"] == pytest.approx(0.093, abs=0.003)
-    assert ups["thermal"] == pytest.approx(0.184, abs=0.005)
+    assert ups["uniform"] == pytest.approx(0.102, abs=0.004)
+    assert ups["empirical"] == pytest.approx(0.092, abs=0.004)
+    assert ups["thermal"] == pytest.approx(0.192, abs=0.006)
+    conservative = [s for s in S if not (s["weak"] or s["long"])]
+    assert freefall.summarize(freefall.loglike(conservative, freefall.make_pdf("uniform")))[1] == pytest.approx(0.144, abs=0.006)
+
+
+def test_bh3_age_threshold():
+    assert coupling.age_threshold(32.70, 2.2) == pytest.approx(9.4, abs=0.1)
+    assert coupling.age_threshold(32.70, 1.4) == pytest.approx(10.3, abs=0.1)
 
 
 def test_freefall_injection_recovery():
