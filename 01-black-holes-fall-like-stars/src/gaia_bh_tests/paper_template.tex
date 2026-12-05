@@ -7,6 +7,23 @@
 \newcommand{\Msun}{\mathrm{M}_{\odot}}
 \newcommand{\ve}[1]{\boldsymbol{#1}}
 \providecommand{\noopsort}[1]{}   % sort key for corporate authors in refs.bib
+% This is a preprint, not an MNRAS publication: replace the class's journal volume/copyright lines.
+\makeatletter
+\def\@journal{Preprint --- not peer reviewed \hfill \href{@@REPO@@}{@@REPO_SHORT@@}}
+\def\ps@titlepage{\let\@mkboth\@gobbletwo
+ \def\@oddhead{\footnotesize\@journal}
+ \def\@oddfoot{\small A.\ Muralidharan (2026)\hfil}
+ \def\@evenhead{\footnotesize\@journal}
+ \def\@evenfoot{\hfil\small A.\ Muralidharan (2026)}
+ \def\sectionmark##1{}\def\subsectionmark##1{}}
+\def\ps@headings{\let\@mkboth\markboth
+ \def\@oddhead{\Large\hfill{\it\@shorttitle}\hspace{1.5em}\rm\thepage}
+ \def\@oddfoot{\hfill\small Preprint, page \thepage\ of \pageref{lastpage}}
+ \def\@evenhead{\Large\thepage\hspace{1.5em}\it\@shortauthor\hfill}
+ \def\@evenfoot{\small Preprint, page \thepage\ of \pageref{lastpage}\hfil}
+ \def\sectionmark##1{\markboth{##1}{}}\def\subsectionmark##1{\markright{##1}}}
+\makeatother
+\pagestyle{headings}
 
 \title[Gaia DR4 black holes: free fall and cosmological coupling]{Black holes fall like stars and do not grow with the Universe:
 two tests with the \textit{Gaia} DR4 dormant black holes}
