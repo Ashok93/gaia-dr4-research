@@ -3,9 +3,9 @@
 Findings from *Gaia* Data Release 4 — **one folder per finding**, each a self-contained, reproducible project
 (pinned [uv](https://docs.astral.sh/uv/) environment, tests, data provenance) with its own research paper.
 
-| # | Finding | Headline result | Paper |
-|---|---|---|---|
-| 01 | [Black holes fall like stars and do not grow with the Universe](01-black-holes-fall-like-stars/) | Black holes fall like stars: \|Δ\| < 0.10 (95%), first such test with stellar-mass black holes. Black holes do not grow with the Universe: for *k* = 3 ("black holes are the dark energy"), Gaia BH3 would have been born below the minimum black-hole mass. | [PDF](01-black-holes-fall-like-stars/paper/gaia_dr4_bh_tests.pdf) |
+| # | Finding | Headline result | Paper | DOI |
+|---|---|---|---|---|
+| 01 | [Black holes fall like stars and do not grow with the Universe](01-black-holes-fall-like-stars/) | Black holes fall like stars: \|Δ\| < 0.10 (95%), first such test with stellar-mass black holes. Black holes do not grow with the Universe: for *k* = 3 ("black holes are the dark energy"), Gaia BH3 would have been born below the minimum black-hole mass. | [PDF](01-black-holes-fall-like-stars/paper/gaia_dr4_bh_tests.pdf) | [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24875363.svg)](https://doi.org/10.5281/zenodo.24875363) |
 
 Each folder runs on its own:
 
