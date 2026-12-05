@@ -8,7 +8,7 @@ version: 1.0.0
 date-released: 2026-12-05
 license: MIT
 repository-code: "https://github.com/Ashok93/gaia-dr4-research"
-doi: "10.5281/zenodo.24875363"
+doi: "10.5281/zenodo.24875362"
 preferred-citation:
   type: article
   title: "Black holes fall like stars and do not grow with the Universe: two tests with the Gaia DR4 dormant black holes"
@@ -18,8 +18,8 @@ preferred-citation:
   year: 2026
   publisher:
     name: Zenodo
-  doi: "10.5281/zenodo.24875363"
-  url: "https://doi.org/10.5281/zenodo.24875363"
+  doi: "10.5281/zenodo.24875362"
+  url: "https://doi.org/10.5281/zenodo.24875362"
 keywords:
   - Gaia DR4
   - black holes
